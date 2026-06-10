@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thermal Dashboard - Annotation Fault Detection</title>
+    <style>
+        body {
+            font-family: 'Consolas', monospace;
+            background: #0d1117;
+            color: #e6edf3;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(to right, #161b22, #0d1117);
+            padding: 20px;
+            border-bottom: 2px solid #30363d;
+            margin-bottom: 20px;
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #00fff5;
+            margin: 0;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #ff6b35;
+            letter-spacing: 2px;
+            margin: 5px 0 0 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .upload-area {
+            border: 2px dashed #30363d;
+            padding: 40px;
+            text-align: center;
+            background: #161b22;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .upload-area.dragover {
+            border-color: #00fff5;
+            background: #21262d;
+        }
+
+        input[type="file"] {
+            margin: 10px 0;
+        }
+
+        button {
+            background: #238636;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-family: inherit;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:disabled {
+            background: #484f58;
+            cursor: not-allowed;
+        }
+
+        button:hover:not(:disabled) {
+            background: #2ea043;
+        }
+
+        .panel-input {
+            display: inline-block;
+            margin-left: 20px;
+        }
+
+        .panel-input input {
+            background: #21262d;
+            color: white;
+            border: 1px solid #30363d;
+            padding: 8px;
+            border-radius: 4px;
+            width: 160px;
+            font-family: inherit;
+        }
+
+        .images {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .image-panel {
+            flex: 1;
+            background: #161b22;
+            border: 2px solid #30363d;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .image-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            background: #0d1117;
+            border: 3px solid #30363d;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .metric {
+            background: #21262d;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 4px solid #30363d;
+            font-family: inherit;
+        }
+
+        .metric.fault {
+            border-left-color: #f85149;
+        }
+
+        .metric.warning {
+            border-left-color: #f69a23;
+        }
+
+        .metric.normal {
+            border-left-color: #3fb950;
+        }
+
+        .status {
+            font-size: 18px;
+            font-weight: bold;
+            padding: 15px 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 20px 0;
+            border: 2px solid;
+        }
+
+        .status.normal {
+            background: #3fb95022;
+            color: #3fb950;
+            border-color: #3fb950;
+        }
+
+        .status.fault {
+            background: #f8514922;
+            color: #f85149;
+            border-color: #f85149;
+        }
+
+        .history {
+            margin-top: 20px;
+            background: #161b22;
+            border: 2px solid #30363d;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        th,
+        td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #30363d;
+        }
+
+        th {
+            background: #21262d;
+            color: #00fff5;
+            font-weight: bold;
+        }
+
+        .alert {
+            background: #f8514922;
+            border: 1px solid #f85149;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            color: #f85149;
+        }
+
+        #loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">THERMAL PANEL MONITORING</h1>
+            <p class="subtitle">Annotation-Based Fault Detection Dashboard v2.0</p>
+        </div>
+
+        <div class="upload-area" id="uploadArea">
+            <h3>📁 Upload Thermal Image</h3>
+            <p>Supported: PNG, JPG, BMP | Match filename with <code>_annotations.csv</code></p>
+            <input type="file" id="imageInput" accept="image/*">
+            <br>
+            <div class="panel-input">
+                <label>Panel ID:</label>
+                <input type="text" id="panelId" placeholder="e.g. Panel-A1" value="Panel-A1">
+            </div>
+            <br>
+            <button id="processBtn" disabled>🚀 Analyze Image</button>
+        </div>
+
+        <div id="loading">
+            <p>🔄 Processing annotations and drawing detections...</p>
+        </div>
+
+        <div class="images" id="imagesSection" style="display: none;">
+            <div class="image-panel">
+                <h4>📷 Original</h4>
+                <div class="image-container">
+                    <canvas id="originalCanvas"></canvas>
+                </div>
+            </div>
+            <div class="image-panel">
+                <h4>🎯 Detected Faults</h4>
+                <div class="image-container">
+                    <canvas id="resultCanvas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="status" id="status">STATUS: READY</div>
+
+        <div class="metrics" id="metrics"></div>
+
+        <div class="history">
+            <h4>📋 Analysis History</h4>
+            <table id="historyTable">
+                <thead>
+                    <tr>
+                        <th>Panel ID</th>
+                        <th>Filename</th>
+                        <th>Faults</th>
+                        <th>Primary Fault</th>
+                        <th>Classes</th>
+                        <th>Status</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <button id="exportBtn" style="margin-top: 10px;">📤 Export CSV</button>
+        </div>
+    </div>
+
+    <script>
+        let annotations = {};
+        let history = [];
+
+        // Load annotations
+        fetch('_annotations.csv')
+            .then(response => response.text())
+            .then(csv => {
+                csv.split('\n').slice(1).forEach(line => {
+                    const [filename, , , className, xmin, ymin, xmax, ymax] = line.split(',');
+                    if (filename) {
+                        if (!annotations[filename.trim().toLowerCase()]) annotations[filename.trim().toLowerCase()] = [];
+                        annotations[filename.trim().toLowerCase()].push({
+                            className: className.replace(/"/g, ''),
+                            bbox: [parseFloat(xmin), parseFloat(ymin), parseFloat(xmax), parseFloat(ymax)]
+                        });
+                    }
+                });
+                console.log('Annotations loaded:', Object.keys(annotations));
+            });
+
+        // Upload
+        const imageInput = document.getElementById('imageInput');
+        const processBtn = document.getElementById('processBtn');
+        const uploadArea = document.getElementById('uploadArea');
+        const panelId = document.getElementById('panelId');
+
+        imageInput.addEventListener('change', e => {
+            if (e.target.files[0]) {
+                processBtn.disabled = false;
+                const url = URL.createObjectURL(e.target.files[0]);
+                loadImage(url, (img) => {
+                    const canvas = document.getElementById('originalCanvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+                });
+            }
+        });
+
+        processBtn.addEventListener('click', () => {
+            const file = imageInput.files[0];
+            if (!file) return;
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('imagesSection').style.display = 'flex';
+
+            loadImage(URL.createObjectURL(file), (img) => {
+                const filename = file.name.toLowerCase();
+                const anns = annotations[filename] || [];
+
+                const resultCanvas = document.getElementById('resultCanvas');
+                const ctx = resultCanvas.getContext('2d');
+                resultCanvas.width = img.width;
+                resultCanvas.height = img.height;
+                ctx.drawImage(img, 0, 0);
+
+                // Draw bboxes
+                anns.forEach(ann => {
+                    const [xmin, ymin, xmax, ymax] = ann.bbox.map(x => x * img.width);
+                    const width = (xmax - xmin);
+                    const height = (ymax - ymin);
+                    ctx.strokeStyle = getColor(ann.className);
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(xmin, ymin, width, height);
+                    ctx.fillStyle = getColor(ann.className);
+                    ctx.font = 'bold 16px Consolas';
+                    ctx.fillText(ann.className, xmin, ymin - 5);
+                });
+
+                // Compute stats
+                const faultCount = anns.length;
+                const classCounts = {};
+                anns.forEach(ann => classCounts[ann.className] = (classCounts[ann.className] || 0) + 1);
+                const primary = Object.entries(classCounts).reduce((a, b) => a[1] > b[1] ? a : b)[0] || 'None';
+                const hasHotspot = anns.some(ann => ann.className.toLowerCase().includes('hotspot'));
+                const status = hasHotspot ? 'FAULT' : 'NORMAL';
+
+                // Update UI
+                document.getElementById('status').textContent = `STATUS: ${status}`;
+                document.getElementById('status').className = `status ${status.toLowerCase()}`;
+
+                document.getElementById('loading').style.display = 'none';
+
+                // Metrics
+                updateMetrics(faultCount, primary, anns.map(a => a.className));
+
+                // History
+                history.unshift({
+                    panelId: panelId.value,
+                    filename: file.name,
+                    faults: faultCount,
+                    primary,
+                    classes: anns.map(a => a.className).join(', '),
+                    status,
+                    time: new Date().toLocaleString()
+                });
+                updateHistory();
+
+                // Scroll to top
+                window.scrollTo(0, 0);
+            });
+        });
+
+        function getColor(className) {
+            const lower = className.toLowerCase();
+            if (lower.includes('hotspot')) return lower.includes('loose') ? '#ff8c00' : '#ff0000';
+            if (lower.includes('breaker')) return '#0000ff';
+            return '#808080';
+        }
+
+        function updateMetrics(faults, primary, classes) {
+            const metrics = document.getElementById('metrics');
+            metrics.innerHTML = `
+                <div class="metric">
+                    <strong>Fault Count</strong><br>
+                    <span style="font-size: 24px; color: #00fff5;">${faults}</span>
+                </div>
+                <div class="metric">
+                    <strong>Primary Fault</strong><br>
+                    <span style="font-size: 18px;">${primary}</span>
+                </div>
+                <div class="metric">
+                    <strong>Detected Classes</strong><br>
+                    <span>${classes.join(', ')}</span>
+                </div>
+            `;
+        }
+
+        function updateHistory() {
+            const tbody = document.querySelector('#historyTable tbody');
+            tbody.innerHTML = history.slice(0, 50).map(h => `
+                <tr>
+                    <td>${h.panelId}</td>
+                    <td>${h.filename}</td>
+                    <td>${h.faults}</td>
+                    <td>${h.primary}</td>
+                    <td>${h.classes}</td>
+                    <td><strong>${h.status}</strong></td>
+                    <td>${h.time}</td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const csv = 'Panel,Filename,Faults,Primary,Classes,Status,Time\n' +
+                history.map(h => `${h.panelId},"${h.filename}",${h.faults},"${h.primary}","${h.classes}",${h.status},"${h.time}"`).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'thermal-faults.csv';
+            a.click();
+        });
+
+        function loadImage(src, callback) {
+            const img = new Image();
+            img.onload = () => callback(img);
+            img.src = src;
+        }
+
+        // Drag & drop
+        uploadArea.addEventListener('dragover', e => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+        uploadArea.addEventListener('drop', e => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            imageInput.files = e.dataTransfer.files;
+            imageInput.dispatchEvent(new Event('change'));
+        });
+    </script>
+</body>
+
+</html>

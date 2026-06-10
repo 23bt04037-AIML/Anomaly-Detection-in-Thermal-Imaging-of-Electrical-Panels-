@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.thermal.DashboardController"
+            style="-fx-background-color:#0d1117;">
+
+    <!-- ══════════════ TOP BAR ══════════════ -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="16"
+              style="-fx-background-color:#161b22; -fx-border-color:#30363d; -fx-border-width:0 0 2 0; -fx-padding:12 20;">
+            <Label text="🔥 THERMAL PANEL MONITOR"
+                   style="-fx-text-fill:#00fff5; -fx-font-size:18; -fx-font-weight:bold; -fx-font-family:'Consolas';"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <!-- Summary Cards -->
+            <VBox alignment="CENTER" style="-fx-background-color:#0d1117; -fx-border-color:#30363d; -fx-border-width:1; -fx-padding:6 14; -fx-border-radius:4;">
+                <Label text="TOTAL" style="-fx-text-fill:#8b949e; -fx-font-size:9; -fx-font-family:'Consolas';"/>
+                <Label fx:id="totalLabel" text="0" style="-fx-text-fill:#00fff5; -fx-font-size:16; -fx-font-weight:bold;"/>
+            </VBox>
+            <VBox alignment="CENTER" style="-fx-background-color:#0d1117; -fx-border-color:#f85149; -fx-border-width:1; -fx-padding:6 14; -fx-border-radius:4;">
+                <Label text="CRITICAL" style="-fx-text-fill:#8b949e; -fx-font-size:9; -fx-font-family:'Consolas';"/>
+                <Label fx:id="criticalLabel" text="0" style="-fx-text-fill:#f85149; -fx-font-size:16; -fx-font-weight:bold;"/>
+            </VBox>
+            <VBox alignment="CENTER" style="-fx-background-color:#0d1117; -fx-border-color:#f0883e; -fx-border-width:1; -fx-padding:6 14; -fx-border-radius:4;">
+                <Label text="WARNING" style="-fx-text-fill:#8b949e; -fx-font-size:9; -fx-font-family:'Consolas';"/>
+                <Label fx:id="warningLabel" text="0" style="-fx-text-fill:#f0883e; -fx-font-size:16; -fx-font-weight:bold;"/>
+            </VBox>
+            <VBox alignment="CENTER" style="-fx-background-color:#0d1117; -fx-border-color:#3fb950; -fx-border-width:1; -fx-padding:6 14; -fx-border-radius:4;">
+                <Label text="NORMAL" style="-fx-text-fill:#8b949e; -fx-font-size:9; -fx-font-family:'Consolas';"/>
+                <Label fx:id="normalLabel" text="0" style="-fx-text-fill:#3fb950; -fx-font-size:16; -fx-font-weight:bold;"/>
+            </VBox>
+            <Separator orientation="VERTICAL" style="-fx-background-color:#30363d;"/>
+            <Label fx:id="userLabel" text="user"
+                   style="-fx-text-fill:#8b949e; -fx-font-size:12; -fx-font-family:'Consolas';"/>
+            <Button fx:id="adminBtn" text="⚙ Admin" onAction="#handleOpenAdmin"
+                    style="-fx-background-color:#21262d; -fx-text-fill:#8b949e; -fx-border-color:#30363d; -fx-border-width:1; -fx-padding:6 12; -fx-cursor:hand;"/>
+            <Button text="⬡ Logout" onAction="#handleLogout"
+                    style="-fx-background-color:#21262d; -fx-text-fill:#f85149; -fx-border-color:#f85149; -fx-border-width:1; -fx-padding:6 12; -fx-cursor:hand;"/>
+        </HBox>
+    </top>
+
+    <!-- ══════════════ MAIN CONTENT ══════════════ -->
+    <center>
+        <SplitPane dividerPositions="0.42" style="-fx-background-color:#0d1117;">
+
+            <!-- ─── LEFT PANEL: Upload + Result ─── -->
+            <VBox spacing="12" style="-fx-padding:16; -fx-background-color:#0d1117;">
+
+                <!-- Input Controls -->
+                <HBox spacing="10" alignment="CENTER_LEFT"
+                      style="-fx-background-color:#161b22; -fx-padding:12; -fx-border-color:#30363d; -fx-border-width:1; -fx-border-radius:4;">
+                    <Label text="PANEL ID:"
+                           style="-fx-text-fill:#8b949e; -fx-font-family:'Consolas'; -fx-font-size:11;"/>
+                    <TextField fx:id="panelIdField" promptText="e.g. Panel-A1" prefWidth="130"
+                               style="-fx-background-color:#0d1117; -fx-text-fill:#00fff5; -fx-border-color:#30363d; -fx-border-width:1; -fx-padding:7; -fx-font-family:'Consolas';"/>
+                    <Button fx:id="uploadButton" text="📂 Upload Image" onAction="#handleUploadImage"
+                            style="-fx-background-color:#21262d; -fx-text-fill:#00fff5; -fx-border-color:#30363d; -fx-border-width:1; -fx-padding:8 14; -fx-cursor:hand; -fx-font-family:'Consolas';"/>
+                    <Button fx:id="processButton" text="⚡ Analyze" onAction="#handleProcessImage"
+                            disable="true"
+                            style="-fx-background-color:linear-gradient(to bottom,#ff6b35,#c94a1a); -fx-text-fill:white; -fx-border-color:#ff6b35; -fx-border-width:1; -fx-padding:8 18; -fx-cursor:hand; -fx-font-weight:bold;"/>
+                    <ProgressIndicator fx:id="loadingSpinner" visible="false" maxWidth="28" maxHeight="28"/>
+                </HBox>
+
+                <!-- Filename -->
+                <Label fx:id="filenameLabel" text="No file selected"
+                       style="-fx-text-fill:#484f58; -fx-font-size:11; -fx-font-family:'Consolas'; -fx-padding:0 4;"/>
+
+                <!-- Images Side by Side -->
+                <HBox spacing="10" VBox.vgrow="ALWAYS">
+                    <VBox spacing="4" HBox.hgrow="ALWAYS"
+                          style="-fx-background-color:#161b22; -fx-border-color:#30363d; -fx-border-width:1; -fx-padding:8; -fx-border-radius:4;">
+                        <Label text="ORIGINAL"
+                               style="-fx-text-fill:#8b949e; -fx-font-size:10; -fx-font-family:'Consolas';"/>
+                        <ImageView fx:id="originalImageView" fitWidth="270" fitHeight="220"
+                                   preserveRatio="true" style="-fx-background-color:#0d1117;"/>
+                    </VBox>
+                    <VBox spacing="4" HBox.hgrow="ALWAYS"
+                          style="-fx-background-color:#161b22; -fx-border-color:#30363d; -fx-border-width:1; -fx-padding:8; -fx-border-radius:4;">
+                        <Label text="DETECTED FAULTS"
+                               style="-fx-text-fill:#8b949e; -fx-font-size:10; -fx-font-family:'Consolas';"/>
+                        <ImageView fx:id="resultImageView" fitWidth="270" fitHeight="220"
+                                   preserveRatio="true" style="-fx-background-color:#0d1117;"/>
+                    </VBox>
+                </HBox>
+
+                <!-- Status + Severity Row -->
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <Label fx:id="statusLabel" text="STATUS: READY"
+                           style="-fx-text-fill:#3fb950; -fx-font-size:14; -fx-font-weight:bold; -fx-font-family:'Consolas'; -fx-padding:8 16; -fx-background-color:#0d1117; -fx-border-color:#3fb950; -fx-border-width:1; -fx-border-radius:2;"/>
+                    <Label fx:id="severityLabel" text="Severity: --"
+                           style="-fx-text-fill:#8b949e; -fx-font-size:13; -fx-font-weight:bold; -fx-font-family:'Consolas'; -fx-padding:8 14; -fx-background-color:#21262d; -fx-border-color:#30363d; -fx-border-width:1; -fx-border-radius:4;"/>
+                </HBox>
+
+                <!-- Metrics Grid -->
+                <GridPane hgap="8" vgap="8">
+                    <columnConstraints>
+                        <ColumnConstraints hgrow="ALWAYS"/>
+                        <ColumnConstraints hgrow="ALWAYS"/>
+                    </columnConstraints>
+                    <Label fx:id="maxTempLabel"          text="🌡 Max Temp: --"     GridPane.columnIndex="0" GridPane.rowIndex="0"
+                           style="-fx-text-fill:#c9d1d9; -fx-font-size:12; -fx-padding:8 12; -fx-background-color:#21262d; -fx-border-color:#30363d; -fx-border-width:1; -fx-font-family:'Consolas';"/>
+                    <Label fx:id="avgTempLabel"          text="📊 Avg Temp: --"     GridPane.columnIndex="1" GridPane.rowIndex="0"
+                           style="-fx-text-fill:#c9d1d9; -fx-font-size:12; -fx-padding:8 12; -fx-background-color:#21262d; -fx-border-color:#30363d; -fx-border-width:1; -fx-font-family:'Consolas';"/>
+                    <Label fx:id="hotspotIntensityLabel" text="🚨 Faults: --"       GridPane.columnIndex="0" GridPane.rowIndex="1"
+                           style="-fx-text-fill:#c9d1d9; -fx-font-size:12; -fx-padding:8 12; -fx-background-color:#21262d; -fx-border-color:#30363d; -fx-border-width:1; -fx-font-family:'Consolas';"/>
+                    <Label fx:id="thermalGradientLabel"  text="🔎 Classes: --"      GridPane.columnIndex="1" GridPane.rowIndex="1"
+                           style="-fx-text-fill:#c9d1d9; -fx-font-size:12; -fx-padding:8 12; -fx-background-color:#21262d; -fx-border-color:#30363d; -fx-border-width:1; -fx-font-family:'Consolas';"/>
+                    <Label fx:id="stdTemperatureLabel"   text="📈 Confidence: --"   GridPane.columnIndex="0" GridPane.rowIndex="2"
+                           style="-fx-text-fill:#c9d1d9; -fx-font-size:12; -fx-padding:8 12; -fx-background-color:#21262d; -fx-border-color:#30363d; -fx-border-width:1; -fx-font-family:'Consolas';"/>
+                </GridPane>
+
+                <!-- Action Buttons -->
+                <HBox spacing="10">
+                    <Button fx:id="reportButton" text="📄 Export Report" onAction="#handleExportReport"
+                            style="-fx-background-color:linear-gradient(to bottom,#00fff5,#00b8b0); -fx-text-fill:#0d1117; -fx-font-weight:bold; -fx-padding:9 18; -fx-cursor:hand;"/>
+                    <Button fx:id="exportButton" text="📤 Export CSV" onAction="#handleExportCSV"
+                            style="-fx-background-color:#21262d; -fx-text-fill:#00fff5; -fx-border-color:#30363d; -fx-border-width:1; -fx-padding:9 14; -fx-cursor:hand;"/>
+                    <Button fx:id="clearLogButton" text="🗑 Clear" onAction="#handleClearLog"
+                            style="-fx-background-color:#21262d; -fx-text-fill:#8b949e; -fx-border-color:#30363d; -fx-border-width:1; -fx-padding:9 14; -fx-cursor:hand;"/>
+                </HBox>
+            </VBox>
+
+            <!-- ─── RIGHT PANEL: History Table ─── -->
+            <VBox spacing="8" style="-fx-padding:16; -fx-background-color:#0d1117;">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label text="📋 DETECTION HISTORY"
+                           style="-fx-text-fill:#ff6b35; -fx-font-size:13; -fx-font-weight:bold; -fx-font-family:'Consolas';"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="Records:" style="-fx-text-fill:#484f58; -fx-font-size:11;"/>
+                    <Label fx:id="recordCountLabel" text="0"
+                           style="-fx-text-fill:#00fff5; -fx-font-size:13; -fx-font-weight:bold; -fx-font-family:'Consolas';"/>
+                </HBox>
+                <TableView fx:id="historyTable" VBox.vgrow="ALWAYS"
+                           style="-fx-background-color:#0d1117; -fx-border-color:#30363d; -fx-border-width:1;">
+                    <columns>
+                        <TableColumn fx:id="panelIdColumn"   text="Panel ID"    prefWidth="90"/>
+                        <TableColumn fx:id="filenameColumn"  text="Filename"    prefWidth="130"/>
+                        <TableColumn fx:id="statusColumn"    text="Severity"    prefWidth="80"/>
+                        <TableColumn fx:id="temperatureColumn" text="Max°C"     prefWidth="70"/>
+                        <TableColumn fx:id="timeColumn"      text="Time"        prefWidth="145"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="No detections yet. Upload and analyze an image."
+                               style="-fx-text-fill:#484f58; -fx-font-family:'Consolas';"/>
+                    </placeholder>
+                </TableView>
+            </VBox>
+        </SplitPane>
+    </center>
+
+</BorderPane>

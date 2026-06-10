@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.example.thermal.LoginController"
+      alignment="CENTER"
+      spacing="0"
+      style="-fx-background-color: #0d1117;">
+
+    <!-- ─── Header ─────────────────────────────────── -->
+    <VBox alignment="CENTER" spacing="6"
+          style="-fx-background-color:#161b22; -fx-border-color:#30363d; -fx-border-width:0 0 2 0; -fx-padding:30 40 24 40;">
+        <Label text="🔥 THERMAL DETECTION"
+               style="-fx-text-fill:#00fff5; -fx-font-size:22; -fx-font-weight:bold; -fx-font-family:'Consolas';"/>
+        <Label text="ELECTRICAL PANEL ANOMALY SYSTEM"
+               style="-fx-text-fill:#ff6b35; -fx-font-size:10; -fx-letter-spacing:2;"/>
+    </VBox>
+
+    <!-- ─── Tab selector ──────────────────────────── -->
+    <HBox spacing="0" alignment="CENTER"
+          style="-fx-background-color:#161b22; -fx-padding:0;">
+        <Button fx:id="loginTabBtn" text="LOGIN" onAction="#showLoginTab"
+                prefWidth="220"
+                style="-fx-background-color:#00fff5; -fx-text-fill:#0d1117; -fx-font-weight:bold; -fx-border-radius:0; -fx-background-radius:0; -fx-padding:10;"/>
+        <Button fx:id="registerTabBtn" text="REGISTER" onAction="#showRegisterTab"
+                prefWidth="220"
+                style="-fx-background-color:#21262d; -fx-text-fill:#8b949e; -fx-font-weight:bold; -fx-border-radius:0; -fx-background-radius:0; -fx-padding:10;"/>
+    </HBox>
+
+    <!-- ─── Login Form ────────────────────────────── -->
+    <VBox fx:id="loginPane" spacing="14"
+          style="-fx-padding:30 40 10 40; -fx-background-color:#0d1117;">
+        <Label text="USERNAME"
+               style="-fx-text-fill:#8b949e; -fx-font-size:11; -fx-font-family:'Consolas';"/>
+        <TextField fx:id="loginUsername" promptText="Enter username"
+                   style="-fx-background-color:#161b22; -fx-text-fill:#e6edf3; -fx-border-color:#30363d; -fx-border-width:1; -fx-padding:10; -fx-font-family:'Consolas'; -fx-font-size:13;"/>
+        <Label text="PASSWORD"
+               style="-fx-text-fill:#8b949e; -fx-font-size:11; -fx-font-family:'Consolas';"/>
+        <PasswordField fx:id="loginPassword" promptText="Enter password"
+                       style="-fx-background-color:#161b22; -fx-text-fill:#e6edf3; -fx-border-color:#30363d; -fx-border-width:1; -fx-padding:10; -fx-font-family:'Consolas'; -fx-font-size:13;"/>
+        <Label fx:id="loginError" text=""
+               style="-fx-text-fill:#f85149; -fx-font-size:12; -fx-font-family:'Consolas';"/>
+        <Button text="🔐  LOGIN" onAction="#handleLogin"
+                maxWidth="Infinity"
+                style="-fx-background-color:linear-gradient(to bottom,#238636,#1a6429); -fx-text-fill:white; -fx-font-weight:bold; -fx-padding:12; -fx-font-size:14; -fx-border-radius:4; -fx-background-radius:4; -fx-cursor:hand;"/>
+        <Label text="Default: admin / admin123"
+               style="-fx-text-fill:#484f58; -fx-font-size:10; -fx-font-family:'Consolas';" alignment="CENTER"/>
+    </VBox>
+
+    <!-- ─── Register Form ────────────────────────── -->
+    <VBox fx:id="registerPane" spacing="12" visible="false" managed="false"
+          style="-fx-padding:24 40 10 40; -fx-background-color:#0d1117;">
+        <Label text="NEW USERNAME"
+               style="-fx-text-fill:#8b949e; -fx-font-size:11; -fx-font-family:'Consolas';"/>
+        <TextField fx:id="regUsername" promptText="Choose a username"
+                   style="-fx-background-color:#161b22; -fx-text-fill:#e6edf3; -fx-border-color:#30363d; -fx-border-width:1; -fx-padding:10; -fx-font-family:'Consolas';"/>
+        <Label text="PASSWORD"
+               style="-fx-text-fill:#8b949e; -fx-font-size:11; -fx-font-family:'Consolas';"/>
+        <PasswordField fx:id="regPassword" promptText="Min 6 characters"
+                       style="-fx-background-color:#161b22; -fx-text-fill:#e6edf3; -fx-border-color:#30363d; -fx-border-width:1; -fx-padding:10; -fx-font-family:'Consolas';"/>
+        <Label text="CONFIRM PASSWORD"
+               style="-fx-text-fill:#8b949e; -fx-font-size:11; -fx-font-family:'Consolas';"/>
+        <PasswordField fx:id="regConfirm" promptText="Repeat password"
+                       style="-fx-background-color:#161b22; -fx-text-fill:#e6edf3; -fx-border-color:#30363d; -fx-border-width:1; -fx-padding:10; -fx-font-family:'Consolas';"/>
+        <Label fx:id="regError" text=""
+               style="-fx-text-fill:#f85149; -fx-font-size:12; -fx-font-family:'Consolas';"/>
+        <Button text="✅  CREATE ACCOUNT" onAction="#handleRegister"
+                maxWidth="Infinity"
+                style="-fx-background-color:linear-gradient(to bottom,#1f6feb,#1158c7); -fx-text-fill:white; -fx-font-weight:bold; -fx-padding:12; -fx-font-size:14; -fx-border-radius:4; -fx-background-radius:4; -fx-cursor:hand;"/>
+    </VBox>
+
+    <!-- ─── DB Status ─────────────────────────────── -->
+    <HBox alignment="CENTER" spacing="6" style="-fx-padding:16 0 20 0;">
+        <Label fx:id="dbStatusDot" text="●"
+               style="-fx-text-fill:#3fb950; -fx-font-size:14;"/>
+        <Label fx:id="dbStatusLabel" text="Database: Connected"
+               style="-fx-text-fill:#484f58; -fx-font-size:11; -fx-font-family:'Consolas';"/>
+    </HBox>
+
+</VBox>

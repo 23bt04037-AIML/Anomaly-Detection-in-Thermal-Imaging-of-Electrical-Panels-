@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.example.thermal.AdminController"
+      spacing="0"
+      style="-fx-background-color:#0d1117;">
+
+    <!-- Header -->
+    <HBox alignment="CENTER_LEFT" spacing="16"
+          style="-fx-background-color:#161b22; -fx-border-color:#30363d; -fx-border-width:0 0 2 0; -fx-padding:14 20;">
+        <Label text="⚙ ADMIN PANEL"
+               style="-fx-text-fill:#00fff5; -fx-font-size:18; -fx-font-weight:bold; -fx-font-family:'Consolas';"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="✕ Close" onAction="#handleClose"
+                style="-fx-background-color:#21262d; -fx-text-fill:#f85149; -fx-border-color:#f85149; -fx-border-width:1; -fx-padding:6 14; -fx-cursor:hand;"/>
+    </HBox>
+
+    <SplitPane dividerPositions="0.45" VBox.vgrow="ALWAYS"
+               style="-fx-background-color:#0d1117;">
+
+        <!-- ─── LEFT: Users ─── -->
+        <VBox spacing="10" style="-fx-padding:16; -fx-background-color:#0d1117;">
+            <Label text="👤 USER MANAGEMENT"
+                   style="-fx-text-fill:#ff6b35; -fx-font-size:13; -fx-font-weight:bold; -fx-font-family:'Consolas';"/>
+
+            <!-- Add User Form -->
+            <VBox spacing="8"
+                  style="-fx-background-color:#161b22; -fx-border-color:#30363d; -fx-border-width:1; -fx-padding:12; -fx-border-radius:4;">
+                <Label text="ADD NEW USER" style="-fx-text-fill:#8b949e; -fx-font-size:10; -fx-font-family:'Consolas';"/>
+                <HBox spacing="8">
+                    <TextField fx:id="newUsername" promptText="Username" prefWidth="140"
+                               style="-fx-background-color:#0d1117; -fx-text-fill:#e6edf3; -fx-border-color:#30363d; -fx-border-width:1; -fx-padding:7; -fx-font-family:'Consolas';"/>
+                    <PasswordField fx:id="newPassword" promptText="Password" prefWidth="120"
+                                   style="-fx-background-color:#0d1117; -fx-text-fill:#e6edf3; -fx-border-color:#30363d; -fx-border-width:1; -fx-padding:7;"/>
+                    <ComboBox fx:id="newRole" prefWidth="90"
+                              style="-fx-background-color:#0d1117; -fx-text-fill:#e6edf3; -fx-border-color:#30363d; -fx-border-width:1;"/>
+                    <Button text="Add" onAction="#handleAddUser"
+                            style="-fx-background-color:#238636; -fx-text-fill:white; -fx-padding:7 14; -fx-cursor:hand;"/>
+                </HBox>
+                <Label fx:id="userMsg" text=""
+                       style="-fx-text-fill:#3fb950; -fx-font-size:11; -fx-font-family:'Consolas';"/>
+            </VBox>
+
+            <!-- Users Table -->
+            <TableView fx:id="usersTable" VBox.vgrow="ALWAYS"
+                       style="-fx-background-color:#0d1117; -fx-border-color:#30363d; -fx-border-width:1;">
+                <columns>
+                    <TableColumn fx:id="userIdCol"       text="ID"         prefWidth="45"/>
+                    <TableColumn fx:id="userNameCol"     text="Username"   prefWidth="120"/>
+                    <TableColumn fx:id="userRoleCol"     text="Role"       prefWidth="70"/>
+                    <TableColumn fx:id="userCreatedCol"  text="Created"    prefWidth="130"/>
+                    <TableColumn fx:id="userLastLoginCol" text="Last Login" prefWidth="130"/>
+                </columns>
+                <placeholder>
+                    <Label text="No users found." style="-fx-text-fill:#484f58;"/>
+                </placeholder>
+            </TableView>
+
+            <Button text="🗑 Delete Selected User" onAction="#handleDeleteUser"
+                    style="-fx-background-color:#21262d; -fx-text-fill:#f85149; -fx-border-color:#f85149; -fx-border-width:1; -fx-padding:8 16; -fx-cursor:hand;"/>
+        </VBox>
+
+        <!-- ─── RIGHT: All Detections ─── -->
+        <VBox spacing="10" style="-fx-padding:16; -fx-background-color:#0d1117;">
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Label text="📊 ALL DETECTIONS"
+                       style="-fx-text-fill:#ff6b35; -fx-font-size:13; -fx-font-weight:bold; -fx-font-family:'Consolas';"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="🔄 Refresh" onAction="#handleRefresh"
+                        style="-fx-background-color:#21262d; -fx-text-fill:#00fff5; -fx-border-color:#30363d; -fx-border-width:1; -fx-padding:6 12; -fx-cursor:hand;"/>
+                <Button text="📤 Export All" onAction="#handleExportAll"
+                        style="-fx-background-color:#21262d; -fx-text-fill:#00fff5; -fx-border-color:#30363d; -fx-border-width:1; -fx-padding:6 12; -fx-cursor:hand;"/>
+            </HBox>
+
+            <TableView fx:id="detectionsTable" VBox.vgrow="ALWAYS"
+                       style="-fx-background-color:#0d1117; -fx-border-color:#30363d; -fx-border-width:1;">
+                <columns>
+                    <TableColumn fx:id="detPanelCol"    text="Panel"    prefWidth="80"/>
+                    <TableColumn fx:id="detFileCol"     text="File"     prefWidth="120"/>
+                    <TableColumn fx:id="detSevCol"      text="Severity" prefWidth="75"/>
+                    <TableColumn fx:id="detFaultCol"    text="Faults"   prefWidth="55"/>
+                    <TableColumn fx:id="detPrimaryCol"  text="Primary"  prefWidth="110"/>
+                    <TableColumn fx:id="detTimeCol"     text="Time"     prefWidth="140"/>
+                </columns>
+                <placeholder>
+                    <Label text="No detections in database." style="-fx-text-fill:#484f58;"/>
+                </placeholder>
+            </TableView>
+
+            <Button text="🗑 Delete Selected Detection" onAction="#handleDeleteDetection"
+                    style="-fx-background-color:#21262d; -fx-text-fill:#f85149; -fx-border-color:#f85149; -fx-border-width:1; -fx-padding:8 16; -fx-cursor:hand;"/>
+        </VBox>
+    </SplitPane>
+</VBox>
